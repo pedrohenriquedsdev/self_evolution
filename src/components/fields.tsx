@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-export const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-background px-2 text-sm";
+export const SELECT_CLASS = "h-8 w-full rounded-lg border border-input bg-card px-2 text-sm";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

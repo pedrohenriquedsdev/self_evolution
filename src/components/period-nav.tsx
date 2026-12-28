@@ -4,15 +4,15 @@ import { Button } from "@/components/ui/button";
 
 export function PeriodNav({ previous, current, next }: { previous: string; current: string; next: string }) {
   return (
-    <nav aria-label="Período" className="flex gap-2">
-      <Button asChild variant="outline" size="sm">
-        <Link href={previous}><ChevronLeft /> Anterior</Link>
+    <nav aria-label="Período" className="flex items-center gap-1 rounded-xl border bg-card p-1">
+      <Button asChild variant="ghost" size="icon-sm">
+        <Link href={previous} aria-label="Anterior"><ChevronLeft /></Link>
       </Button>
-      <Button asChild variant="outline" size="sm">
+      <Button asChild variant="ghost" size="sm">
         <Link href={current}>Atual</Link>
       </Button>
-      <Button asChild variant="outline" size="sm">
-        <Link href={next}>Próxima <ChevronRight /></Link>
+      <Button asChild variant="ghost" size="icon-sm">
+        <Link href={next} aria-label="Próxima"><ChevronRight /></Link>
       </Button>
     </nav>
   );

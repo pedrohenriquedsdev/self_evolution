@@ -1,42 +1,25 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import Link from "next/link";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { AppNav } from "@/components/app-nav";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   title: "Hábitos & Biblioteca",
 };
 
-const LINKS = [
-  { href: "/", label: "Hoje" },
-  { href: "/week", label: "Semana" },
-  { href: "/month", label: "Mês" },
-  { href: "/year", label: "Ano" },
-  { href: "/habits", label: "Hábitos" },
-  { href: "/library", label: "Biblioteca" },
-  { href: "/backup", label: "Backup" },
-] as const;
-
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR" className={cn("font-sans", geist.variable)}>
+    <html lang="pt-BR" className={cn("font-sans", body.variable, display.variable)}>
       <body>
-        <nav className="border-b">
-          <ul className="mx-auto flex max-w-5xl gap-4 px-4 py-3 text-sm">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="hover:underline">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">{children}</main>
+        <AppNav />
+        <div className="md:pl-56">
+          <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-12">{children}</main>
+        </div>
       </body>
     </html>
   );
