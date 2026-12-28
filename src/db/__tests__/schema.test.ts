@@ -1,19 +1,14 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { eq } from "drizzle-orm";
-import { migrate } from "drizzle-orm/libsql/migrator";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createDb, type Db } from "@/db/client";
+import type { Db } from "@/db/client";
 import { habitLogs, habits, books, readingSessions } from "@/db/schema";
 import { seed } from "@/db/seed-data";
+import { createTempDb } from "./temp-db";
 
 let db: Db;
 
 beforeAll(async () => {
-  const file = join(mkdtempSync(join(tmpdir(), "habits-")), "test.sqlite");
-  db = createDb(`file:${file.replaceAll("\\", "/")}`);
-  await migrate(db, { migrationsFolder: "src/db/migrations" });
+  db = await createTempDb();
   await seed(db);
 });
 
