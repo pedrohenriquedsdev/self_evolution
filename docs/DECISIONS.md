@@ -14,3 +14,6 @@ Aprovadas em 2026-12-28.
 10. Sync: hábitos arquivados são ignorados.
 11. Sync: `newPage === total_pages` muda o status para COMPLETED automaticamente.
 12. Sync: um único ponto de entrada. Registrar sessão atualiza `current_page`; atualizar página cria a sessão. Nunca soma duas vezes.
+13. Logs anteriores a `created_at` são ignorados no streak e no completionRate.
+14. Hábito arquivado: métricas congelam em `archived_at`, tratado como o "hoje" do hábito.
+15. Sync: correção para página menor atualiza `current_page`, sem sessão, sem mudar status.
