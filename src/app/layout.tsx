@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/month", label: "Mês" },
   { href: "/year", label: "Ano" },
   { href: "/habits", label: "Hábitos" },
+  { href: "/library", label: "Biblioteca" },
 ] as const;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
