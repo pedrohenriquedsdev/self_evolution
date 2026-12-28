@@ -78,3 +78,17 @@ export interface ReadingSyncPlan {
   } | null;
   habitLogs: (HabitDayLog & { completed: boolean })[];
 }
+
+export interface TrackedHabit extends HabitRules {
+  id: string;
+}
+
+/** A scheduled day, or a week identified by its Monday, that already counts. */
+export interface Period {
+  date: DateString;
+  met: boolean;
+}
+
+export type DayStatus = "done" | "extra" | "open" | "missed" | "optional" | "off" | "future" | "inactive";
+
+export type IntensityLevel = 0 | 1 | 2 | 3;

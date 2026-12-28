@@ -1,11 +1,10 @@
 import { addDays, daysBetween, isoWeekday, startOfWeek } from "./dates";
-import type { DateString, DayLog, HabitRules } from "./types";
+import type { DateString, DayLog, HabitRules, Period } from "./types";
 
 /**
- * Outcome of each period (scheduled day or week) that already counts, oldest first:
- * true = met, false = missed. Neutral and still open periods are left out.
+ * Outcome of each period (scheduled day or week) that already counts, oldest first. Neutral and still open periods are left out.
  */
-export function evaluatePeriods(habit: HabitRules, logs: DayLog[], today: DateString): boolean[] {
+export function evaluatePeriods(habit: HabitRules, logs: DayLog[], today: DateString): Period[] {
   // An archived habit is frozen: its last day is treated as "today".
   const end = habit.archivedOn && habit.archivedOn < today ? habit.archivedOn : today;
   const completed = completedDays(habit, logs, end);
@@ -39,15 +38,15 @@ function scheduledWeekdays(habit: HabitRules): number[] {
   return habit.frequencyDays;
 }
 
-function dailyPeriods(habit: HabitRules, completed: Set<DateString>, end: DateString): boolean[] {
+function dailyPeriods(habit: HabitRules, completed: Set<DateString>, end: DateString): Period[] {
   const scheduled = scheduledWeekdays(habit);
   return daysFrom(habit.createdOn, end, 1)
     .filter((day) => scheduled.includes(isoWeekday(day)))
     .filter((day) => day !== end || completed.has(day))
-    .map((day) => completed.has(day));
+    .map((day) => ({ date: day, met: completed.has(day) }));
 }
 
-function weeklyPeriods(habit: HabitRules, completed: Set<DateString>, end: DateString): boolean[] {
+function weeklyPeriods(habit: HabitRules, completed: Set<DateString>, end: DateString): Period[] {
   const target = habit.frequencyTarget;
   if (target === null || target < 1 || target > 7) {
     throw new Error("X_PER_WEEK requires frequencyTarget between 1 and 7");
@@ -55,11 +54,11 @@ function weeklyPeriods(habit: HabitRules, completed: Set<DateString>, end: DateS
   if (habit.createdOn > end) return [];
 
   const currentWeek = startOfWeek(end);
-  return daysFrom(startOfWeek(habit.createdOn), currentWeek, 7).flatMap((week) => {
+  return daysFrom(startOfWeek(habit.createdOn), currentWeek, 7).flatMap((week): Period[] => {
     const count = daysFrom(week, addDays(week, 6), 1).filter((day) => completed.has(day)).length;
-    if (count >= target) return [true];
+    if (count >= target) return [{ date: week, met: true }];
     // The running week is still open, and a partial first week never counts against the habit.
     const forgiven = week === currentWeek || week < habit.createdOn;
-    return forgiven ? [] : [false];
+    return forgiven ? [] : [{ date: week, met: false }];
   });
 }
