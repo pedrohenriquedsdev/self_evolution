@@ -71,7 +71,7 @@ export function DayDrawer({ date, today, habits, logs: saved, notes, reading, cl
             const habit = habits.find((candidate) => candidate.id === item.habitId);
             if (!habit) return null;
             return (
-              <div key={habit.id} className="space-y-2">
+              <div key={habit.id} className="surface pb-3 [&>textarea]:mx-3 [&>textarea]:w-[calc(100%-1.5rem)]">
                 <HabitRow habit={habit} value={item.value} disabled={habit.archivedOn !== null}
                   detail={item.status === "off" ? "Folga" : undefined}
                   onChange={(value) => setValue({ habitId: habit.id, date, value })} />
