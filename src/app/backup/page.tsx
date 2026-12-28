@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { PageHeader } from "@/components/page-header";
 import { ImportForm } from "@/components/backup/import-form";
 import { Button } from "@/components/ui/button";
 import { isLocalDatabase } from "@/db/client";
@@ -16,8 +17,8 @@ export default async function BackupPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Backup</h1>
-      <section className="space-y-3">
+      <PageHeader title="Backup" />
+      <section className="surface space-y-3 p-5">
         <h2 className="text-lg font-semibold">Exportar</h2>
         {/* Plain anchors: these are file downloads, not page navigations. */}
         <div className="flex flex-wrap gap-2">
@@ -35,7 +36,7 @@ export default async function BackupPage() {
           ))}
         </div>
       </section>
-      <section className="space-y-3">
+      <section className="surface space-y-3 p-5">
         <h2 className="text-lg font-semibold">Importar</h2>
         <p className="text-sm text-muted-foreground">
           Substitui todos os dados atuais. Uma cópia deles é salva no computador antes.

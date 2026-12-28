@@ -15,7 +15,7 @@ export function Heatmap({ days }: { days: CalendarDay[] }) {
           {Array.from({ length: blanks }, (_, i) => <span key={i} />)}
           {days.map((day) => {
             const label = `${formatDate(day.date, { day: "numeric", month: "short" })}: ${day.total === 0 ? "sem registro" : `${day.done} de ${day.total}`}`;
-            return <span key={day.date} role="img" aria-label={label} title={label} className={`size-3 rounded-sm ${levelClass(day.level)}`} />;
+            return <span key={day.date} role="img" aria-label={label} title={label} className={`size-3 rounded-[3px] ${levelClass(day.level)}`} />;
           })}
         </div>
       </div>

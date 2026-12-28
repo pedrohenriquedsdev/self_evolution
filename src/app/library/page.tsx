@@ -2,6 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { z } from "zod";
 import { SelectField, TextField } from "@/components/fields";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { AddBookDialog } from "@/components/library/add-book-dialog";
 import { BookCover } from "@/components/library/book-cover";
 import { FORMAT_LABELS, STATUS_LABELS } from "@/components/library/labels";
@@ -32,13 +34,12 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Biblioteca</h1>
+      <PageHeader title="Biblioteca">
         <AddBookDialog knownIsbns={books.flatMap((book) => book.isbn ?? [])} />
-      </div>
+      </PageHeader>
 
       {/* Remounts when the URL changes, so the fields always show the applied filters. */}
-      <form key={viewHref(view)} action="/library" className="flex flex-wrap items-end gap-2">
+      <form key={viewHref(view)} action="/library" className="surface flex flex-wrap items-end gap-2 p-3 [&_label]:text-xs [&_label]:text-muted-foreground [&_select]:text-foreground [&_input]:text-foreground">
         <TextField label="Buscar" name="q" placeholder="Título ou autor" defaultValue={q} />
         <SelectField label="Status" name="status" defaultValue={status ?? ""} options={["", ...BOOK_STATUSES]}
           labels={{ "": "Todos", ...STATUS_LABELS }} />
@@ -52,26 +53,26 @@ export default async function LibraryPage({ searchParams }: PageProps<"/library"
         </Button>
       </form>
 
-      {books.length === 0 && <p className="text-muted-foreground">A estante está vazia. Adicione o primeiro livro.</p>}
-      {books.length > 0 && found.length === 0 && <p className="text-muted-foreground">Nenhum livro com esses filtros.</p>}
+      {books.length === 0 && <EmptyState message="A estante está vazia. Adicione o primeiro livro." />}
+      {books.length > 0 && found.length === 0 && <EmptyState message="Nenhum livro com esses filtros." />}
 
       {view === "grid" ? (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
           {found.map((book) => (
             <li key={book.id}>
-              <Link href={`/library/${book.id}`} className="block space-y-1 text-sm">
-                <BookCover url={book.coverUrl} title={book.title} />
-                <p className="font-medium">{book.title}</p>
+              <Link href={`/library/${book.id}`} className="group block space-y-1 text-sm">
+                <BookCover url={book.coverUrl} title={book.title} showTitle className="transition-transform group-hover:-translate-y-1" />
+                <p className="pt-1 leading-snug font-medium group-hover:text-primary">{book.title}</p>
                 <p className="text-xs text-muted-foreground">{STATUS_LABELS[book.status]}</p>
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <ul className="divide-y">
+        <ul className={found.length ? "surface divide-y" : "hidden"}>
           {found.map((book) => (
             <li key={book.id}>
-              <Link href={`/library/${book.id}`} className="flex items-center gap-3 py-2 text-sm">
+              <Link href={`/library/${book.id}`} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <BookCover url={book.coverUrl} title={book.title} className="w-10 shrink-0" />
                 <span className="flex-1">
                   <span className="block font-medium">{book.title}</span>

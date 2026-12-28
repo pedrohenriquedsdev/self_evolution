@@ -77,7 +77,7 @@ export function HighlightBank({ bookId, highlights }: { bookId: string; highligh
   const found = filterHighlights(highlights, query);
 
   return (
-    <section className="space-y-3">
+    <section className="surface space-y-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Citações</h2>
         <Button variant="outline" size="sm" onClick={() => setEditing("new")}>Nova citação</Button>

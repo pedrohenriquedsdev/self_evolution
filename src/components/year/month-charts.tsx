@@ -12,16 +12,17 @@ export function MonthCharts({ months }: { months: MonthStats[] }) {
   }));
 
   const chart = (title: string, key: "consistency" | "pages", unit: string, domain?: [number, number]) => (
-    <figure>
-      <figcaption className="mb-2 text-sm font-medium">{title}</figcaption>
+    <figure className="surface p-4">
+      <figcaption className="mb-2 font-heading text-base font-semibold">{title}</figcaption>
       <div className="h-52">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="label" tickLine={false} fontSize={12} />
-            <YAxis width={36} tickLine={false} axisLine={false} fontSize={12} domain={domain} allowDecimals={false} />
-            <Tooltip formatter={(value) => [`${value}${unit}`, title]} cursor={{ fill: "var(--muted)" }} />
-            <Bar dataKey={key} fill="#2a78d6" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} tick={{ fill: "var(--muted-foreground)" }} />
+            <YAxis width={36} tickLine={false} axisLine={false} fontSize={12} tick={{ fill: "var(--muted-foreground)" }} domain={domain} allowDecimals={false} />
+            <Tooltip formatter={(value) => [`${value}${unit}`, title]} cursor={{ fill: "var(--muted)" }}
+              contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8 }} />
+            <Bar dataKey={key} fill="var(--primary)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -30,11 +31,11 @@ export function MonthCharts({ months }: { months: MonthStats[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         {chart("Consistência por mês", "consistency", "%", [0, 100])}
         {chart("Páginas lidas por mês", "pages", " páginas")}
       </div>
-      <details className="text-sm">
+      <details className="surface p-4 text-sm">
         <summary>Ver em tabela</summary>
         <table className="mt-2 w-full text-right">
           <thead>

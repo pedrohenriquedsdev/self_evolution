@@ -11,10 +11,10 @@ import { useHabitValues } from "@/hooks/use-habit-values";
 import { formatDate } from "@/lib/format";
 
 const STATUS = {
-  done: { label: "feito", Icon: Check, className: "bg-emerald-600 text-white" },
-  extra: { label: "feito fora da agenda", Icon: Check, className: "bg-emerald-200" },
-  missed: { label: "perdido", Icon: X, className: "text-muted-foreground" },
-  open: { label: "em aberto", Icon: Circle, className: "" },
+  done: { label: "feito", Icon: Check, className: "border-transparent bg-primary text-primary-foreground" },
+  extra: { label: "feito fora da agenda", Icon: Check, className: "border-transparent bg-(--level-1)" },
+  missed: { label: "perdido", Icon: X, className: "border-transparent bg-muted text-muted-foreground" },
+  open: { label: "em aberto", Icon: Circle, className: "border-2 border-primary text-primary" },
   optional: { label: "opcional", Icon: Circle, className: "text-muted-foreground" },
   off: { label: "folga", Icon: Minus, className: "text-muted-foreground" },
   future: { label: "futuro", Icon: null, className: "" },
@@ -36,7 +36,7 @@ export function WeekTable({ date, today, habits, logs: saved }: Props) {
 
   const cell = (habit: HabitView, item: DayItem & { date: string }) => {
     const { label, Icon, className } = STATUS[item.status];
-    const style = `flex size-8 items-center justify-center rounded-md border ${className}`;
+    const style = `flex size-9 items-center justify-center rounded-lg border ${className}`;
     const name = `${habit.title}, ${formatDate(item.date, { day: "numeric", month: "short" })}: ${label}`;
     const icon = Icon && <Icon aria-hidden className="size-4" />;
     if (habit.archivedOn || item.status === "future" || item.status === "inactive") {
@@ -61,18 +61,21 @@ export function WeekTable({ date, today, habits, logs: saved }: Props) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm">Aderência da semana: <strong>{percent(week.adherence)}</strong></p>
+      <p className="flex items-baseline gap-2 text-sm text-muted-foreground">
+        Aderência da semana:
+        <strong className="font-heading text-2xl font-semibold text-foreground tabular-nums">{percent(week.adherence)}</strong>
+      </p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {week.rows.length === 0 ? (
         <p className="text-muted-foreground">Nenhum hábito existia nesta semana.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="surface overflow-x-auto p-4">
           <table className="w-full text-sm">
             <thead>
               <tr>
                 <th className="text-left font-medium">Hábito</th>
                 {week.days.map((day) => (
-                  <th key={day} className={`p-1 font-medium capitalize ${day === today ? "underline" : ""}`}>
+                  <th key={day} className={`rounded-t-lg p-1 font-medium capitalize ${day === today ? "bg-accent text-primary" : ""}`}>
                     {formatDate(day, { weekday: "short" })}
                     <span className="block text-xs text-muted-foreground">{day.slice(8)}</span>
                   </th>
@@ -86,14 +89,14 @@ export function WeekTable({ date, today, habits, logs: saved }: Props) {
                 if (!habit) return null;
                 return (
                   <tr key={row.habitId} className="border-t">
-                    <th scope="row" className="py-2 text-left font-normal">
+                    <th scope="row" className="min-w-40 py-2 text-left font-medium">
                       <span className="flex items-center gap-2">
                         <HabitIcon name={habit.icon} color={habit.color} />
                         {habit.title}
                       </span>
                     </th>
                     {row.cells.map((item) => (
-                      <td key={item.date} className="p-1">
+                      <td key={item.date} className={`p-1 ${item.date === today ? "bg-accent" : ""}`}>
                         <div className="flex justify-center">{cell(habit, item)}</div>
                       </td>
                     ))}

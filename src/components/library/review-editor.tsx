@@ -35,7 +35,7 @@ export function ReviewEditor({ bookId, rating, review }: Props) {
   };
 
   return (
-    <section className="space-y-3">
+    <section className="surface space-y-3 p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Resenha</h2>
         {!draft && (

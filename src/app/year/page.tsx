@@ -2,9 +2,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { z } from "zod";
 import { NoHabits } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { PeriodNav } from "@/components/period-nav";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heatmap } from "@/components/year/heatmap";
 import { MonthCharts } from "@/components/year/month-charts";
 import { db } from "@/db";
@@ -54,32 +54,29 @@ export default async function YearPage({ searchParams }: PageProps<"/year">) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{year} em revisão</h1>
+      <PageHeader title={`${year} em revisão`}>
         <PeriodNav previous={href(year - 1)} current={selected ? `/year?habit=${selected.id}` : "/year"} next={href(year + 1)} />
-      </div>
+      </PageHeader>
       {habits.length === 0 && <NoHabits />}
       <nav aria-label="Filtrar por hábito" className="flex flex-wrap gap-2">
         {filters.map((filter) => (
-          <Button key={filter.id ?? "all"} asChild size="sm" variant={filter.id === selected?.id ? "default" : "outline"}>
+          <Button key={filter.id ?? "all"} asChild size="sm" className="rounded-full" variant={filter.id === selected?.id ? "default" : "outline"}>
             <Link href={`/year?year=${year}${filter.id ? `&habit=${filter.id}` : ""}`}>{filter.title}</Link>
           </Button>
         ))}
       </nav>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <dl className="surface grid grid-cols-2 gap-px overflow-hidden bg-border md:grid-cols-5">
         {cards.map((card) => (
-          <Card key={card.title}>
-            <CardHeader>
-              <CardTitle className="text-sm text-muted-foreground">{card.title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-semibold first-letter:uppercase">{card.value}</p>
-              {card.detail && <p className="text-xs text-muted-foreground">{card.detail}</p>}
-            </CardContent>
-          </Card>
+          <div key={card.title} className="bg-card p-4 last:col-span-2 md:last:col-span-1">
+            <dt className="text-xs text-muted-foreground">{card.title}</dt>
+            <dd className="mt-1 font-heading text-2xl font-semibold tabular-nums first-letter:uppercase">{card.value}</dd>
+            {card.detail && <dd className="text-xs text-muted-foreground">{card.detail}</dd>}
+          </div>
         ))}
+      </dl>
+      <div className="surface p-4">
+        <Heatmap days={summary.days} />
       </div>
-      <Heatmap days={summary.days} />
       <MonthCharts months={summary.months} />
     </>
   );

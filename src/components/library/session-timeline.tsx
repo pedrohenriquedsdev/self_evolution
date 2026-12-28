@@ -27,7 +27,7 @@ export function SessionTimeline({ sessions }: { sessions: Session[] }) {
   };
 
   return (
-    <section className="space-y-3">
+    <section className="surface space-y-3 p-5">
       <h2 className="text-lg font-semibold">Sessões de leitura</h2>
       <FormError error={error} />
       {sessions.length === 0 && <p className="text-muted-foreground">Nenhuma sessão ainda.</p>}

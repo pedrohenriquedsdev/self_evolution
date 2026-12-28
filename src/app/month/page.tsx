@@ -5,6 +5,7 @@ import { NoHabits } from "@/components/empty-state";
 import { LevelLegend } from "@/components/level-legend";
 import { levelClass } from "@/components/levels";
 import { DayDrawer } from "@/components/month/day-drawer";
+import { PageHeader } from "@/components/page-header";
 import { PeriodNav } from "@/components/period-nav";
 import { db } from "@/db";
 import { toHabitView } from "@/db/mappers";
@@ -35,24 +36,21 @@ export default async function MonthPage({ searchParams }: PageProps<"/month">) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold first-letter:uppercase">
-          {formatDate(`${month}-01`, { month: "long", year: "numeric" })}
-        </h1>
+      <PageHeader title={formatDate(`${month}-01`, { month: "long", year: "numeric" })}>
         <PeriodNav
           previous={`/month?month=${addMonths(month, -1)}`}
           current="/month"
           next={`/month?month=${addMonths(month, 1)}`}
         />
-      </div>
+      </PageHeader>
       {habits.length === 0 && <NoHabits />}
-      <div className="grid grid-cols-7 gap-1">
+      <div className="surface grid grid-cols-7 gap-1.5 p-3 sm:p-4">
         {WEEKDAYS.map((label) => (
           <span key={label} className="text-center text-xs text-muted-foreground">{label}</span>
         ))}
         {Array.from({ length: calendar.leadingBlanks }, (_, i) => <span key={i} />)}
         {calendar.days.map((day) => {
-          const className = `flex aspect-square flex-col items-center justify-center rounded-md text-sm sm:aspect-video ${levelClass(day.level)} ${day.date === today ? "ring-2 ring-ring" : ""}`;
+          const className = `flex aspect-square flex-col items-center justify-center rounded-lg text-sm tabular-nums transition-transform hover:scale-[1.03] sm:aspect-video ${levelClass(day.level)} ${day.date === today ? "ring-2 ring-foreground" : ""}`;
           const label = `${formatDate(day.date, { day: "numeric", month: "long" })}: ${day.total === 0 ? "nada previsto" : `${day.done} de ${day.total}`}`;
           const number = Number(day.date.slice(8));
           return day.date > today ? (

@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { NoHabits } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { PeriodNav } from "@/components/period-nav";
 import { WeekTable } from "@/components/week/week-table";
 import { db } from "@/db";
@@ -20,16 +21,13 @@ export default async function WeekPage({ searchParams }: PageProps<"/week">) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">
-          Semana de {formatDate(monday, { day: "numeric", month: "long", year: "numeric" })}
-        </h1>
+      <PageHeader title={`Semana de ${formatDate(monday, { day: "numeric", month: "long", year: "numeric" })}`}>
         <PeriodNav
           previous={`/week?date=${addDays(monday, -7)}`}
           current="/week"
           next={`/week?date=${addDays(monday, 7)}`}
         />
-      </div>
+      </PageHeader>
       {records.length === 0 ? (
         <NoHabits />
       ) : (
