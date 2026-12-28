@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { createHabitAction, updateHabitAction } from "@/app/actions/habits";
+import { SelectField } from "@/components/fields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -16,29 +17,6 @@ const LABELS: Record<string, string> = {
   DAILY: "Todo dia", SPECIFIC_DAYS: "Dias específicos", X_PER_WEEK: "Vezes por semana",
 };
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-const SELECT = "h-8 w-full rounded-lg border border-input bg-background px-2 text-sm";
-
-function Select({ name, label, value, options, onChange }: {
-  name: string;
-  label: string;
-  value: string;
-  options: readonly string[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="space-y-1">
-      <Label htmlFor={name}>{label}</Label>
-      <select id={name} className={SELECT} value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {LABELS[option] ?? option}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export function HabitForm({ habit, onSaved }: { habit: HabitView | null; onSaved: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -89,17 +67,17 @@ export function HabitForm({ habit, onSaved }: { habit: HabitView | null; onSaved
         <Input id="description" value={form.description} onChange={(e) => set({ description: e.target.value })} />
       </div>
       <div className="grid grid-cols-[1fr_1fr_4rem] gap-2">
-        <Select name="category" label="Categoria" value={form.category} options={HABIT_CATEGORIES}
-          onChange={(value) => set({ category: value as typeof form.category })} />
-        <Select name="icon" label="Ícone" value={form.icon} options={Object.keys(HABIT_ICONS)}
-          onChange={(value) => set({ icon: value })} />
+        <SelectField name="category" label="Categoria" value={form.category} options={HABIT_CATEGORIES} labels={LABELS}
+          onChange={({ target: { value } }) => set({ category: value as typeof form.category })} />
+        <SelectField name="icon" label="Ícone" value={form.icon} options={Object.keys(HABIT_ICONS)} labels={LABELS}
+          onChange={({ target: { value } }) => set({ icon: value })} />
         <div className="space-y-1">
           <Label htmlFor="color">Cor</Label>
           <Input id="color" type="color" value={form.color} onChange={(e) => set({ color: e.target.value })} />
         </div>
       </div>
-      <Select name="goalType" label="Tipo de meta" value={form.goalType} options={GOAL_TYPES}
-        onChange={(value) => set({ goalType: value as typeof form.goalType })} />
+      <SelectField name="goalType" label="Tipo de meta" value={form.goalType} options={GOAL_TYPES} labels={LABELS}
+          onChange={({ target: { value } }) => set({ goalType: value as typeof form.goalType })} />
       {quantitative && (
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
@@ -113,8 +91,8 @@ export function HabitForm({ habit, onSaved }: { habit: HabitView | null; onSaved
           </div>
         </div>
       )}
-      <Select name="frequencyType" label="Frequência" value={form.frequencyType} options={FREQUENCY_TYPES}
-        onChange={(value) => set({ frequencyType: value as typeof form.frequencyType })} />
+      <SelectField name="frequencyType" label="Frequência" value={form.frequencyType} options={FREQUENCY_TYPES} labels={LABELS}
+          onChange={({ target: { value } }) => set({ frequencyType: value as typeof form.frequencyType })} />
       {form.frequencyType === "SPECIFIC_DAYS" && (
         <fieldset className="flex flex-wrap gap-3">
           <legend className="sr-only">Dias da semana</legend>
