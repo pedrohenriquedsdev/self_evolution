@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { toHabitView } from "@/db/mappers";
 import { listHabits } from "@/db/queries/habits";
 import { listLogs } from "@/db/queries/logs";
-import { listBooks } from "@/db/queries/reading";
+import { listBooks } from "@/db/queries/books";
 import { calculateHabitStats } from "@/domain/habit-stats";
 import { todayLocal } from "@/lib/date";
 import { formatDate } from "@/lib/format";

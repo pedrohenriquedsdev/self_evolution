@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bookInputSchema } from "@/lib/validation/book";
 import { dateStringSchema } from "@/lib/validation/common";
 import { habitInputSchema } from "@/lib/validation/habit";
-import { readingSessionInputSchema } from "@/lib/validation/reading-session";
+import { progressInputSchema } from "@/lib/validation/reading-session";
 
 const habit = {
   title: "Treinar", category: "HEALTH", icon: "dumbbell", color: "#000",
@@ -28,8 +28,7 @@ describe("validation schemas", () => {
     expect(bookInputSchema.safeParse({ ...book, currentPage: 11 }).success).toBe(false);
   });
 
-  it("rejects a session that does not advance", () => {
-    const session = { bookId: crypto.randomUUID(), date: "2026-01-01", startPage: 5, endPage: 5 };
-    expect(readingSessionInputSchema.safeParse(session).success).toBe(false);
+  it("rejects a negative page", () => {
+    expect(progressInputSchema.safeParse({ bookId: crypto.randomUUID(), newPage: -1 }).success).toBe(false);
   });
 });
