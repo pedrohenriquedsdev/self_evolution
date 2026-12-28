@@ -17,3 +17,16 @@ Aprovadas em 2026-12-28.
 13. Logs anteriores a `created_at` são ignorados no streak e no completionRate.
 14. Hábito arquivado: métricas congelam em `archived_at`, tratado como o "hoje" do hábito.
 15. Sync: correção para página menor atualiza `current_page`, sem sessão, sem mudar status.
+
+## Sprint 3
+
+16. Card "Lendo agora", drawer e visão anual só leem dados de leitura. Registrar páginas fica para o Sprint 4/5.
+17. Hábitos só são arquivados (sem desarquivar). Ficam somente leitura e aparecem nas datas anteriores.
+18. Mudar meta ou frequência recalcula o histórico. O tipo de meta não muda se houver logs.
+19. Check-in retroativo vale da criação do hábito até hoje.
+20. X_PER_WEEK só entra no percentual do dia quando feito. Na aderência semanal vale feitos sobre a meta.
+21. Consistência mensal segue o completionRate. Uma semana pertence ao mês da sua segunda-feira.
+22. Maior streak do ano: streaks em dias têm prioridade sobre streaks em semanas.
+23. Média de páginas/dia: da primeira sessão do ano até hoje.
+24. Consistência e páginas são dois gráficos separados, para evitar eixo duplo.
+25. Testes E2E (Playwright) ficam para o Sprint 5.
