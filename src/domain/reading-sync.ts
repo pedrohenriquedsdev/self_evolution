@@ -1,5 +1,5 @@
 import { assertDate } from "./dates";
-import type { ReadingSyncInput, ReadingSyncPlan } from "./types";
+import type { BookState, ReadingBook, ReadingSyncInput, ReadingSyncPlan } from "./types";
 
 /**
  * Single entry point for reading progress. Registering a session and updating the current page
@@ -15,20 +15,15 @@ export function planReadingSync({ book, newPage, date, habits, logs }: ReadingSy
   if (delta === 0) return { book: null, session: null, habitLogs: [] };
 
   // A lower page is a correction: it moves the bookmark without undoing any history.
-  if (delta < 0) {
-    return {
-      book: { currentPage: newPage, status: book.status, finishedAt: book.finishedAt },
-      session: null,
-      habitLogs: [],
-    };
-  }
+  if (delta < 0) return { book: moveBackTo(book, newPage), session: null, habitLogs: [] };
 
   const finished = newPage === book.totalPages;
   return {
     book: {
       currentPage: newPage,
-      status: finished ? "COMPLETED" : book.status,
-      finishedAt: finished ? (book.finishedAt ?? date) : book.finishedAt,
+      status: finished ? "COMPLETED" : "READING",
+      finishedAt: finished ? (book.finishedAt ?? date) : null,
+      startedAt: book.startedAt ?? date,
     },
     session: { bookId: book.id, date, startPage: book.currentPage, endPage: newPage, pagesRead: delta },
     habitLogs: habits
@@ -39,4 +34,20 @@ export function planReadingSync({ book, newPage, date, habits, logs }: ReadingSy
         return { habitId: habit.id, date, value, completed: value >= habit.targetValue };
       }),
   };
+}
+
+/** A finished book that is no longer on its last page goes back to being read. */
+function moveBackTo(book: ReadingBook, page: number): BookState {
+  const reopened = book.status === "COMPLETED" && page < book.totalPages;
+  return {
+    currentPage: page,
+    status: reopened ? "READING" : book.status,
+    finishedAt: reopened ? null : book.finishedAt,
+    startedAt: book.startedAt,
+  };
+}
+
+/** State of the book after removing its latest session. It never moves the bookmark forward. */
+export function planSessionRemoval(book: ReadingBook, session: { startPage: number }): BookState {
+  return moveBackTo(book, Math.min(book.currentPage, session.startPage));
 }

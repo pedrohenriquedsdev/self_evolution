@@ -43,7 +43,10 @@ export interface HabitStats extends StreakResult {
 
 export interface ReadingBook extends BookProgress {
   id: string;
+  startedAt: DateString | null;
 }
+
+export type BookState = Pick<ReadingBook, "currentPage" | "status" | "finishedAt" | "startedAt">;
 
 export interface ReadingHabit {
   id: string;
@@ -68,7 +71,7 @@ export interface ReadingSyncInput {
 
 /** Writes to apply in one transaction. */
 export interface ReadingSyncPlan {
-  book: Pick<BookProgress, "currentPage" | "status" | "finishedAt"> | null;
+  book: BookState | null;
   session: {
     bookId: string;
     date: DateString;

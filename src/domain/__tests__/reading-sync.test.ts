@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planReadingSync } from "@/domain/reading-sync";
+import { planReadingSync, planSessionRemoval } from "@/domain/reading-sync";
 import type { ReadingBook, ReadingHabit, ReadingSyncInput } from "@/domain/types";
 
 const date = "2026-12-31";
@@ -10,6 +10,7 @@ const book = (overrides: Partial<ReadingBook> = {}): ReadingBook => ({
   currentPage: 40,
   targetFinishDate: null,
   finishedAt: null,
+  startedAt: "2026-12-01",
   ...overrides,
 });
 const habit = (overrides: Partial<ReadingHabit> = {}): ReadingHabit => ({
@@ -26,7 +27,7 @@ const sync = (overrides: Partial<ReadingSyncInput> = {}) =>
 describe("reading sync", () => {
   it("delta > 0 gera sessão e atualiza hábito", () => {
     expect(sync()).toEqual({
-      book: { currentPage: 50, status: "READING", finishedAt: null },
+      book: { currentPage: 50, status: "READING", finishedAt: null, startedAt: "2026-12-01" },
       session: { bookId: "book", date, startPage: 40, endPage: 50, pagesRead: 10 },
       habitLogs: [{ habitId: "pages", date, value: 10, completed: false }],
     });
@@ -42,7 +43,7 @@ describe("reading sync", () => {
 
   it("página menor: corrige o livro sem sessão nem log", () => {
     expect(sync({ newPage: 30 })).toEqual({
-      book: { currentPage: 30, status: "READING", finishedAt: null },
+      book: { currentPage: 30, status: "READING", finishedAt: null, startedAt: "2026-12-01" },
       session: null,
       habitLogs: [],
     });
@@ -78,7 +79,7 @@ describe("reading sync", () => {
   });
 
   it("newPage = totalPages: COMPLETED com finishedAt", () => {
-    expect(sync({ newPage: 100 }).book).toEqual({ currentPage: 100, status: "COMPLETED", finishedAt: date });
+    expect(sync({ newPage: 100 }).book).toEqual({ currentPage: 100, status: "COMPLETED", finishedAt: date, startedAt: "2026-12-01" });
   });
 
   it("livro já COMPLETED: não sobrescreve finishedAt", () => {
@@ -97,5 +98,22 @@ describe("reading sync", () => {
     const first = sync();
     const second = sync({ book: book({ ...first.book }), logs: first.habitLogs });
     expect(second).toEqual({ book: null, session: null, habitLogs: [] });
+  });
+
+  it("progresso em livro não iniciado, pausado ou abandonado vira READING", () => {
+    for (const status of ["WANT_TO_READ", "PAUSED", "ABANDONED"] as const) {
+      expect(sync({ book: book({ status, startedAt: null }) }).book).toMatchObject({ status: "READING", startedAt: date });
+    }
+  });
+
+  it("baixar a página de livro COMPLETED volta para READING e limpa finishedAt", () => {
+    const finished = book({ status: "COMPLETED", currentPage: 100, finishedAt: "2026-01-10" });
+    expect(sync({ book: finished, newPage: 90 }).book).toMatchObject({ status: "READING", finishedAt: null });
+  });
+
+  it("remover sessão volta a página ao início dela, sem avançar após correção", () => {
+    const finished = book({ status: "COMPLETED", currentPage: 100, finishedAt: date });
+    expect(planSessionRemoval(finished, { startPage: 80 })).toMatchObject({ currentPage: 80, status: "READING", finishedAt: null });
+    expect(planSessionRemoval(book({ currentPage: 10 }), { startPage: 30 })).toMatchObject({ currentPage: 10, status: "READING" });
   });
 });
