@@ -8,3 +8,7 @@ next-env.d.ts
 *.sqlite-*
 .env*
 !.env.example
+backups/
+test-results/
+playwright-report/
+e2e/.tmp/
