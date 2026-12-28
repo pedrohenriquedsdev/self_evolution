@@ -30,3 +30,17 @@ Aprovadas em 2026-12-28.
 23. Média de páginas/dia: da primeira sessão do ano até hoje.
 24. Consistência e páginas são dois gráficos separados, para evitar eixo duplo.
 25. Testes E2E (Playwright) ficam para o Sprint 5.
+
+## Sprint 4
+
+26. O Sprint 4 grava livro e sessão. O gatilho para os hábitos fica para o Sprint 5.
+27. A data da sessão é sempre hoje.
+28. Só a última sessão do livro pode ser excluída. A página volta ao início dela, sem nunca avançar.
+29. Progresso em livro WANT_TO_READ, PAUSED ou ABANDONED muda para READING e preenche `started_at`.
+30. Baixar a página de livro COMPLETED volta para READING e limpa `finished_at` (substitui parte da decisão 15).
+31. Livro só é excluído sem sessões e sem citações.
+32. Busca: Open Library primeiro, Google Books como complemento. `GOOGLE_BOOKS_API_KEY` é opcional.
+33. Dados importados são revisados antes de salvar. `total_pages` é obrigatório.
+34. Capas guardam só a URL (https).
+35. ISBN repetido gera aviso, não bloqueio. ISBN com dígito verificador inválido é rejeitado.
+36. Edição não altera a página atual. COMPLETED por edição exige estar na última página. Livro criado como COMPLETED nasce na última página, sem sessões.
