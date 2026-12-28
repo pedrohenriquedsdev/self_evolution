@@ -111,9 +111,30 @@ describe("reading sync", () => {
     expect(sync({ book: finished, newPage: 90 }).book).toMatchObject({ status: "READING", finishedAt: null });
   });
 
+  const remove = (overrides: Partial<Parameters<typeof planSessionRemoval>[0]> = {}) =>
+    planSessionRemoval({
+      book: book({ currentPage: 100, status: "COMPLETED", finishedAt: date }),
+      session: { date, startPage: 80, pagesRead: 20 },
+      habits: [habit()],
+      logs: [{ habitId: "pages", date, value: 25 }],
+      ...overrides,
+    });
+
   it("remover sessão volta a página ao início dela, sem avançar após correção", () => {
-    const finished = book({ status: "COMPLETED", currentPage: 100, finishedAt: date });
-    expect(planSessionRemoval(finished, { startPage: 80 })).toMatchObject({ currentPage: 80, status: "READING", finishedAt: null });
-    expect(planSessionRemoval(book({ currentPage: 10 }), { startPage: 30 })).toMatchObject({ currentPage: 10, status: "READING" });
+    expect(remove().book).toMatchObject({ currentPage: 80, status: "READING", finishedAt: null });
+    const corrected = remove({ book: book({ currentPage: 10 }), session: { date, startPage: 30, pagesRead: 5 } });
+    expect(corrected.book).toMatchObject({ currentPage: 10, status: "READING" });
+  });
+
+  it("remover sessão subtrai as páginas do hábito quantitativo, sem ficar negativo", () => {
+    expect(remove().habitLogs).toEqual([{ habitId: "pages", date, value: 5, completed: false }]);
+    expect(remove({ logs: [{ habitId: "pages", date, value: 8 }] }).habitLogs[0]?.value).toBe(0);
+  });
+
+  it("remover sessão não mexe em BOOLEAN, arquivado, não vinculado ou sem log no dia", () => {
+    expect(remove({ habits: [habit({ goalType: "BOOLEAN", targetValue: 1 })] }).habitLogs).toEqual([]);
+    expect(remove({ habits: [habit({ isReadingLinked: false })] }).habitLogs).toEqual([]);
+    expect(remove({ habits: [habit({ archivedOn: date })] }).habitLogs).toEqual([]);
+    expect(remove({ logs: [] }).habitLogs).toEqual([]);
   });
 });

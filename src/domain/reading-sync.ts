@@ -1,5 +1,13 @@
 import { assertDate } from "./dates";
-import type { BookState, ReadingBook, ReadingSyncInput, ReadingSyncPlan } from "./types";
+import type {
+  BookState,
+  DateString,
+  HabitDayLog,
+  ReadingBook,
+  ReadingHabit,
+  ReadingSyncInput,
+  ReadingSyncPlan,
+} from "./types";
 
 /**
  * Single entry point for reading progress. Registering a session and updating the current page
@@ -26,13 +34,11 @@ export function planReadingSync({ book, newPage, date, habits, logs }: ReadingSy
       startedAt: book.startedAt ?? date,
     },
     session: { bookId: book.id, date, startPage: book.currentPage, endPage: newPage, pagesRead: delta },
-    habitLogs: habits
-      .filter((habit) => habit.isReadingLinked && habit.archivedOn === null)
-      .map((habit) => {
-        const previous = logs.find((log) => log.habitId === habit.id && log.date === date)?.value ?? 0;
-        const value = habit.goalType === "BOOLEAN" ? 1 : previous + delta;
-        return { habitId: habit.id, date, value, completed: value >= habit.targetValue };
-      }),
+    habitLogs: linkedHabits(habits).map((habit) => {
+      const previous = logs.find((log) => log.habitId === habit.id && log.date === date)?.value ?? 0;
+      const value = habit.goalType === "BOOLEAN" ? 1 : previous + delta;
+      return { habitId: habit.id, date, value, completed: value >= habit.targetValue };
+    }),
   };
 }
 
@@ -47,7 +53,28 @@ function moveBackTo(book: ReadingBook, page: number): BookState {
   };
 }
 
-/** State of the book after removing its latest session. It never moves the bookmark forward. */
-export function planSessionRemoval(book: ReadingBook, session: { startPage: number }): BookState {
-  return moveBackTo(book, Math.min(book.currentPage, session.startPage));
+interface SessionRemovalInput {
+  book: ReadingBook;
+  session: { date: DateString; startPage: number; pagesRead: number };
+  habits: ReadingHabit[];
+  logs: HabitDayLog[];
 }
+
+/**
+ * Removing the latest session of a book. The bookmark never moves forward. Only quantitative
+ * habits lose pages: a boolean check may have been made by hand.
+ */
+export function planSessionRemoval({ book, session, habits, logs }: SessionRemovalInput) {
+  return {
+    book: moveBackTo(book, Math.min(book.currentPage, session.startPage)),
+    habitLogs: linkedHabits(habits).flatMap((habit) => {
+      const log = logs.find((entry) => entry.habitId === habit.id && entry.date === session.date);
+      if (!log || habit.goalType !== "QUANTITATIVE") return [];
+      const value = Math.max(0, log.value - session.pagesRead);
+      return [{ habitId: habit.id, date: session.date, value, completed: value >= habit.targetValue }];
+    }),
+  };
+}
+
+const linkedHabits = (habits: ReadingHabit[]) =>
+  habits.filter((habit) => habit.isReadingLinked && habit.archivedOn === null);
