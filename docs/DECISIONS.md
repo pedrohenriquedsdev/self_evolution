@@ -44,3 +44,14 @@ Aprovadas em 2026-12-28.
 34. Capas guardam só a URL (https).
 35. ISBN repetido gera aviso, não bloqueio. ISBN com dígito verificador inválido é rejeitado.
 36. Edição não altera a página atual. COMPLETED por edição exige estar na última página. Livro criado como COMPLETED nasce na última página, sem sessões.
+
+## Sprint 5
+
+37. O gatilho leitura->hábito vale só para leituras novas.
+38. Excluir sessão subtrai as páginas do dia nos hábitos quantitativos vinculados, sem ficar negativo. BOOLEAN não é desmarcado. Um hábito vinculado depois da sessão também é subtraído.
+39. Importação só em JSON e substitui tudo. CSV é apenas exportação (diverge do SPEC §6).
+40. Antes de importar, os dados atuais são salvos em JSON em `backups/` (ou `BACKUP_DIR`).
+41. CSV por tabela, com células iniciadas por `=`, `+`, `-` ou `@` neutralizadas.
+42. Download `.sqlite` só com banco local (`file:`).
+43. `dev` e `start` escutam só em `127.0.0.1`: o app não tem autenticação.
+44. E2E com Playwright, Edge instalado e banco temporário. Busca externa fica fora.
