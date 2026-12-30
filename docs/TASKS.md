@@ -2,8 +2,8 @@
 
 Uma por vez, com TDD e revisão ao fim de cada.
 
-- **T0. Docs:** incluir a exportação JSON na spec e no plano, salvar estas tarefas em `docs/TASKS.md`. (concluída, em revisão)
-- **T1. Esqueleto:** solução .NET, app Vite/React, testes, lint, typecheck e PostgreSQL em Docker. Aceite: tudo roda e passa.
+- **T0. Docs:** incluir a exportação JSON na spec e no plano, salvar estas tarefas em `docs/TASKS.md`. (concluída)
+- **T1. Esqueleto:** solução .NET, app Vite/React, testes, lint, typecheck e PostgreSQL em Docker. Aceite: tudo roda e passa. (concluída, em revisão)
 - **T2. Deploy inicial:** Dockerfile, Render e Neon com uma página de saúde. Você cria as contas e informa os segredos no painel.
 - **T3. Domínio de datas e frequências:** datas locais, diária, dias específicos, N vezes por semana.
 - **T4. Domínio de streak e percentuais:** funções puras para dia, semana, mês e ano.
